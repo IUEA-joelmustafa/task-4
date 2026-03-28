@@ -21,8 +21,21 @@ We implemented automated unit testing and a structured build process using stand
    - **Why?** Maven securely and automatically downloads necessary external libraries (like JUnit 5) so we don't have to manually find, download, and configure `.jar` files. It also establishes a standard project directory (`src/main/java` and `src/test/java`), making the project instantly understandable to any other Java developer.
 
 #### Tests Performed
-We wrote two main test classes located in `src/test/java/` to verify the application's user interface logic without needing to launch the visual app manually:
+We wrote two main test classes located in `src/test/java/` to verify the application's user interface logic without needing to launch the visual app manually. 
 
+**Why Two Separate Test Files?**
+In professional software development, this structure is based on the **Separation of Concerns** principle. Our test files perfectly mirror our application's design:
+- `MultiPanelsTest` acts as a pure **Unit Test**: It strictly checks the atomic "puzzle pieces" of your code (the Home, Settings, and About layouts) in absolute isolation to make sure each individual panel is constructed properly.
+- `SwingMultiPanelAppTest` acts as an **Integration Test**: It strictly checks the main "orchestrator" (your `JFrame`, the `JMenuBar`, and the `CardLayout` logic) to ensure that the previously tested panels are actually glued together correctly. 
+- *By separating them, if the UI padding on a settings button breaks, only the first test file fails. If the navigation system fails to switch tabs, only the second test file fails. This tells you exactly where the bug lives!*
+
+**How Were the Tests Made?**
+The individual tests were coded using **JUnit 5**. We write isolated methods that interact with your Java Swing UI components programmatically to ensure they match our precise specifications.
+1. The method is flagged with an `@Test` annotation so the Maven testing engine knows to execute it.
+2. We instantiate your UI components (e.g., `JPanel panel = multiPanels.createHomePanel();`) in isolation, exactly as your app does.
+3. We query the resulting UI objects and verify their internal properties using specific JUnit assertion commands. For example, we extract the background color state using `panel.getBackground()` and mandate it matches our expectation by executing `assertEquals(Color.LIGHT_GRAY, panel.getBackground())`. If any of these assertions evaluate to false, an error is permanently logged and the entire test structurally fails!
+
+### List of Tests Performed
 1. **`MultiPanelsTest.java`**:
    - `testCreateHomePanel()`: Verifies the home screen is established using `BorderLayout`, correctly uses a `LIGHT_GRAY` background color, and successfully embeds exactly 1 component (the welcome label).
    - `testCreateSettingPanel()`: Verifies that the settings grid successfully constructs a `GridLayout` with exactly 3 rows and 2 columns, and asserts all 6 components (the username/password fields and the notification checkbox) are present.
